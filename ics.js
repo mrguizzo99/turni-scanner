@@ -94,6 +94,7 @@ export function buildEventDetails(dayItem, settings) {
   }
 
   const notesParts = [];
+  if (def.start && def.end) notesParts.push(`Orario turno: ${def.start}–${def.end}`);
   if (roleName) notesParts.push(`Postazione: ${roleName} (${dayItem.superscript})`);
   if (dayItem.rawCode) notesParts.push(`Codice tabella: ${dayItem.rawCode}`);
   if (settings.employeeName) notesParts.push(`Dipendente: ${settings.employeeName}`);
@@ -111,6 +112,7 @@ export function buildEventDetails(dayItem, settings) {
 
 /**
  * Genera il contenuto .ics per una singola categoria ("mattina", "pomeriggio", "notte", "riposo").
+ * Tutti gli eventi sono salvati come eventi "Tutto il giorno" del solo giorno di inizio.
  */
 export function generateCategoryICS(scanResult, categoryKey, settings) {
   const def = SHIFT_DEFINITIONS[categoryKey];
@@ -144,29 +146,17 @@ export function generateCategoryICS(scanResult, categoryKey, settings) {
     const m = scanResult.month;
     const d = item.day;
     const ymd = formatYMD(y, m, d);
+    const next = addDays(y, m, d, 1);
     const uid = `turni-${empSlug}-${ymd}-${categoryKey}@turniscanner.app`;
 
     lines.push('BEGIN:VEVENT');
     lines.push(`UID:${uid}`);
     lines.push(`DTSTAMP:${dtstamp}`);
     lines.push(`SUMMARY:${escapeIcsText(details.title)}`);
-
-    if (def.allDay) {
-      const next = addDays(y, m, d, 1);
-      lines.push(`DTSTART;VALUE=DATE:${ymd}`);
-      lines.push(`DTEND;VALUE=DATE:${formatYMD(next.year, next.month, next.day)}`);
-      lines.push('TRANSP:TRANSPARENT');
-    } else {
-      const [sh, sm] = def.start.split(':');
-      const [eh, em] = def.end.split(':');
-      const endDate = def.nextDayEnd ? addDays(y, m, d, 1) : { year: y, month: m, day: d };
-
-      lines.push(`DTSTART;TZID=Europe/Rome:${ymd}T${sh}${sm}00`);
-      lines.push(
-        `DTEND;TZID=Europe/Rome:${formatYMD(endDate.year, endDate.month, endDate.day)}T${eh}${em}00`
-      );
-      lines.push('TRANSP:OPAQUE');
-    }
+    // RFC 5545 all-day event: DTSTART = start day, DTEND = start day + 1 (exclusive)
+    lines.push(`DTSTART;VALUE=DATE:${ymd}`);
+    lines.push(`DTEND;VALUE=DATE:${formatYMD(next.year, next.month, next.day)}`);
+    lines.push('TRANSP:TRANSPARENT');
 
     if (details.notes) {
       lines.push(`DESCRIPTION:${escapeIcsText(details.notes)}`);
@@ -208,7 +198,7 @@ export function triggerIcsDownload(icsObj) {
 
 /**
  * Costruisce il payload JSON strutturato per il Comando Rapido iOS ("ImportaTurni")
- * che carica automaticamente tutti e 4 i calendari con 1 solo tap.
+ * con tutti gli eventi impostati come "Tutto il giorno" del solo giorno di inizio.
  */
 export function buildShortcutsPayload(scanResult, settings) {
   const events = [];
@@ -218,34 +208,20 @@ export function buildShortcutsPayload(scanResult, settings) {
     const details = buildEventDetails(item, settings);
     if (!details) continue;
 
-    const { def, title, notes, calendarName } = details;
+    const { title, notes, calendarName } = details;
     const y = scanResult.year;
     const m = scanResult.month;
     const d = item.day;
+    const startIso = formatIsoDate(y, m, d);
 
-    if (def.allDay) {
-      const startIso = formatIsoDate(y, m, d);
-      events.push({
-        calendar: calendarName,
-        title,
-        start: `${startIso} 00:00`,
-        end: `${startIso} 23:59`,
-        allDay: true,
-        notes,
-      });
-    } else {
-      const startIso = formatIsoDate(y, m, d);
-      const endObj = def.nextDayEnd ? addDays(y, m, d, 1) : { year: y, month: m, day: d };
-      const endIso = formatIsoDate(endObj.year, endObj.month, endObj.day);
-      events.push({
-        calendar: calendarName,
-        title,
-        start: `${startIso} ${def.start}`,
-        end: `${endIso} ${def.end}`,
-        allDay: false,
-        notes,
-      });
-    }
+    events.push({
+      calendar: calendarName,
+      title,
+      start: `${startIso} 00:00`,
+      end: `${startIso} 23:59`,
+      allDay: true,
+      notes,
+    });
   }
 
   return {

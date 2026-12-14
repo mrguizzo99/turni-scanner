@@ -411,11 +411,8 @@ function renderReview() {
       let timeText = '';
       if (d.category === 'skip') {
         timeText = d.rawCode ? `Codice «${escapeHtml(d.rawCode)}» — saltato` : 'Nessun turno — saltato';
-      } else if (def.allDay) {
-        timeText = `Tutto il giorno • cal. «${escapeHtml(state.settings.calendars.riposo)}»`;
       } else {
-        const suffix = def.nextDayEnd ? ' (+1g)' : '';
-        timeText = `${def.start} – ${def.end}${suffix} • cal. «${escapeHtml(state.settings.calendars[d.category])}»`;
+        timeText = `Tutto il giorno • cal. «${escapeHtml(state.settings.calendars[d.category])}»`;
       }
 
       const lowConfBadge = d.confidence === 'low'
@@ -484,10 +481,10 @@ function renderExport() {
   el.exportSummaryCaption.textContent = `${res.monthLabel} • ${totalValid} eventi pronti (${counts.skip} giorni saltati esclusi).`;
 
   const categories = [
-    { key: 'mattina', hours: '05:55 – 14:14' },
-    { key: 'pomeriggio', hours: '13:55 – 22:14' },
-    { key: 'notte', hours: '21:55 – 06:14 (+1g)' },
-    { key: 'riposo', hours: 'Evento tutto il giorno' },
+    { key: 'mattina', hours: 'Tutto il giorno' },
+    { key: 'pomeriggio', hours: 'Tutto il giorno' },
+    { key: 'notte', hours: 'Tutto il giorno (solo giorno inizio)' },
+    { key: 'riposo', hours: 'Tutto il giorno' },
   ];
 
   el.exportCalList.innerHTML = categories

@@ -22,7 +22,7 @@ export const SHIFT_DEFINITIONS = {
     start: '05:55',
     end: '14:14',
     nextDayEnd: false,
-    allDay: false,
+    allDay: true,
     defaultCalendar: 'mattina',
   },
   pomeriggio: {
@@ -32,7 +32,7 @@ export const SHIFT_DEFINITIONS = {
     start: '13:55',
     end: '22:14',
     nextDayEnd: false,
-    allDay: false,
+    allDay: true,
     defaultCalendar: 'pomeriggio',
   },
   notte: {
@@ -41,8 +41,8 @@ export const SHIFT_DEFINITIONS = {
     code: '9',
     start: '21:55',
     end: '06:14',
-    nextDayEnd: true,
-    allDay: false,
+    nextDayEnd: false,
+    allDay: true,
     defaultCalendar: 'notte',
   },
   riposo: {
