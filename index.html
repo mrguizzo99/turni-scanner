@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5" />
+  <meta name="theme-color" content="#F2F2F7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Turni" />
+  <meta name="description" content="Web app iPhone-first con OCR Vision AI per leggere le tabelle turni e caricare mattina, pomeriggio, notte e riposo nel Calendario iPhone." />
+  <title>Turni Scanner — Calendario iPhone</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Crect x='11' y='15' width='42' height='38' rx='6' fill='%23FFFFFF'/%3E%3Crect x='11' y='15' width='42' height='11' rx='6' fill='%230284C7'/%3E%3Ccircle cx='22' cy='35' r='3.5' fill='%23F59E0B'/%3E%3Ccircle cx='32' cy='35' r='3.5' fill='%230EA5E9'/%3E%3Ccircle cx='42' cy='35' r='3.5' fill='%234F46E5'/%3E%3Ccircle cx='22' cy='45' r='3.5' fill='%2310B981'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky iOS Header -->
+    <header class="top-bar">
+      <div class="top-bar-row">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="3" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+              <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" />
+            </svg>
+          </div>
+          <div>
+            <h1>Turni Scanner</h1>
+            <div class="brand-sub">Vision AI → Calendario iPhone</div>
+          </div>
+        </div>
+        <button id="open-settings-btn" class="icon-btn" type="button" aria-label="Impostazioni">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Segmented Step Navigation -->
+      <nav class="step-tabs" aria-label="Fasi di importazione">
+        <button id="tab-scan" class="step-tab active" type="button" data-step="scan">
+          <span class="step-num">1</span> Foto
+        </button>
+        <button id="tab-review" class="step-tab" type="button" data-step="review" disabled>
+          <span class="step-num">2</span> Verifica
+        </button>
+        <button id="tab-export" class="step-tab" type="button" data-step="export" disabled>
+          <span class="step-num">3</span> Calendario
+        </button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <!-- ================================================================
+           STEP 1: SCANSIONA FOTO TABELLA
+           ================================================================ -->
+      <section id="panel-scan" class="panel active" aria-label="Carica foto tabella">
+        <!-- Employee & Engine Strip -->
+        <div class="card profile-strip">
+          <div class="profile-info">
+            <div id="avatar-initials" class="avatar-circle">SP</div>
+            <div style="min-width:0;">
+              <div id="display-employee" class="profile-name">Sara Pegurri</div>
+              <div class="profile-meta">
+                <span id="api-status-dot" class="status-dot warn"></span>
+                <span id="api-status-text">Chiave API da configurare</span>
+              </div>
+            </div>
+          </div>
+          <button id="quick-settings-btn" class="text-link-btn" type="button">Modifica</button>
+        </div>
+
+        <!-- Photo Capture Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Fotografa o scegli la tabella</h2>
+              <p class="card-caption">Inquadra bene intestazione del mese, nomi e tutte le colonne 01–31.</p>
+            </div>
+          </div>
+
+          <input id="input-camera" type="file" accept="image/*" capture="environment" class="hidden" />
+          <input id="input-gallery" type="file" accept="image/*" class="hidden" />
+
+          <div class="capture-actions">
+            <button id="btn-camera" class="capture-btn primary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              <span>Scatta foto</span>
+            </button>
+            <button id="btn-gallery" class="capture-btn secondary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <span>Libreria foto</span>
+            </button>
+          </div>
+
+          <button id="btn-demo" class="demo-btn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            <span>Prova subito con la tabella esempio (Ott 2026)</span>
+          </button>
+
+          <!-- Selected Image Preview -->
+          <div id="preview-box" class="preview-box hidden">
+            <img id="preview-img" alt="Anteprima foto tabella turni" />
+            <div class="preview-overlay-bar">
+              <span id="preview-meta">Foto pronta</span>
+              <button id="btn-clear-photo" class="preview-remove" type="button">Cambia</button>
+            </div>
+          </div>
+
+          <div id="scan-progress" class="scan-progress hidden" style="margin-top:12px;">
+            <div class="spinner" aria-hidden="true"></div>
+            <span id="scan-progress-text">Ottimizzazione immagine e lettura Vision AI in corso…</span>
+          </div>
+
+          <div id="scan-error" class="error-banner hidden" style="margin-top:12px;"></div>
+
+          <button id="btn-analyze" class="btn-primary btn-accent" type="button" disabled style="margin-top:14px;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+            </svg>
+            <span>Analizza turni con Vision AI</span>
+          </button>
+        </div>
+
+        <!-- Legend & Mapping Rules -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Regole calendari riconosciuti</h2>
+              <p class="card-caption">Ogni altro codice (F, A, M, R, P, #, f, k, a, PDL…) viene saltato automaticamente.</p>
+            </div>
+          </div>
+          <div class="legend-grid">
+            <div class="legend-item mattina">
+              <div class="legend-code">6</div>
+              <div class="legend-text">
+                <strong>mattina</strong>
+                <span>05:55 – 14:14</span>
+              </div>
+            </div>
+            <div class="legend-item pomeriggio">
+              <div class="legend-code">8</div>
+              <div class="legend-text">
+                <strong>pomeriggio</strong>
+                <span>13:55 – 22:14</span>
+              </div>
+            </div>
+            <div class="legend-item notte">
+              <div class="legend-code">9</div>
+              <div class="legend-text">
+                <strong>notte</strong>
+                <span>21:55 – 06:14 (+1g)</span>
+              </div>
+            </div>
+            <div class="legend-item riposo">
+              <div class="legend-code">-</div>
+              <div class="legend-text">
+                <strong>riposo</strong>
+                <span>Tutto il giorno</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           STEP 2: VERIFICA & MODIFICA RAPIDA
+           ================================================================ -->
+      <section id="panel-review" class="panel" aria-label="Verifica turni estratti">
+        <div class="card">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div>
+              <h2 id="review-month-title" class="card-title">Ottobre 2026</h2>
+              <p id="review-subtitle" class="card-caption">PEGURRI SARA • 28 turni da caricare, 3 saltati</p>
+            </div>
+            <button id="btn-back-scan" class="text-link-btn" type="button">Nuova foto</button>
+          </div>
+
+          <div class="summary-pills">
+            <div class="summary-pill mattina">
+              <strong id="count-mattina">0</strong>
+              <span>Mattina</span>
+            </div>
+            <div class="summary-pill pomeriggio">
+              <strong id="count-pomeriggio">0</strong>
+              <span>Pomer.</span>
+            </div>
+            <div class="summary-pill notte">
+              <strong id="count-notte">0</strong>
+              <span>Notte</span>
+            </div>
+            <div class="summary-pill riposo">
+              <strong id="count-riposo">0</strong>
+              <span>Riposo</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible Photo Comparison -->
+        <details id="photo-ref-details" class="photo-ref-details hidden">
+          <summary>
+            <span>Confronta con la foto originale (scorri orizzontalmente)</span>
+            <span>▾</span>
+          </summary>
+          <div class="photo-ref-zoom">
+            <img id="review-ref-img" alt="Foto originale tabella turni" />
+          </div>
+        </details>
+
+        <!-- Filter Chips -->
+        <div class="filter-row" role="tablist" aria-label="Filtra turni">
+          <button class="filter-chip active" type="button" data-filter="all">Tutti i giorni</button>
+          <button class="filter-chip" type="button" data-filter="valid">Solo da caricare</button>
+          <button class="filter-chip" type="button" data-filter="mattina">Mattina</button>
+          <button class="filter-chip" type="button" data-filter="pomeriggio">Pomeriggio</button>
+          <button class="filter-chip" type="button" data-filter="notte">Notte</button>
+          <button class="filter-chip" type="button" data-filter="riposo">Riposo</button>
+          <button class="filter-chip" type="button" data-filter="skip">Saltati</button>
+        </div>
+
+        <p class="card-caption" style="padding:0 4px; margin:-4px 0 -2px;">
+          Tocca qualsiasi giorno per correggere turno o postazione (OBI, Triage, Uscita, Viaggio).
+        </p>
+
+        <!-- Day-by-Day Interactive List -->
+        <div id="shift-list" class="shift-list"></div>
+
+        <button id="btn-go-export" class="btn-primary btn-accent" type="button">
+          <span>Carica nel Calendario iPhone</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </button>
+      </section>
+
+      <!-- ================================================================
+           STEP 3: ESPORTA NEL CALENDARIO IPHONE
+           ================================================================ -->
+      <section id="panel-export" class="panel" aria-label="Carica su Calendario iPhone">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Importa nei tuoi 4 calendari iPhone</h2>
+              <p id="export-summary-caption" class="card-caption">I giorni saltati sono già stati esclusi.</p>
+            </div>
+          </div>
+
+          <div class="info-callout" style="margin-bottom:14px;">
+            <strong>Come funziona su iPhone Safari:</strong> tocca ciascun pulsante qui sotto → iOS apre la lista dei turni → tocca <strong>«Aggiungi tutti»</strong> e scegli il tuo calendario esistente (<strong>mattina</strong>, <strong>pomeriggio</strong>, <strong>notte</strong> o <strong>riposo</strong>).
+          </div>
+
+          <div id="export-cal-list" class="export-cal-list"></div>
+        </div>
+
+        <!-- Optional 1-Tap Apple Shortcuts Automation -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Alternativa: 1 solo tap con Comandi Rapidi</h2>
+              <p class="card-caption">Se vuoi caricare tutti e 4 i calendari in un colpo solo senza scegliere il calendario a mano.</p>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button id="btn-run-shortcut" class="btn-primary" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              <span>Invia al Comando Rapido «ImportaTurni»</span>
+            </button>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button id="btn-copy-json" class="demo-btn" type="button" style="margin-top:0;">
+                Copia JSON turni
+              </button>
+              <button id="btn-shortcut-guide" class="demo-btn" type="button" style="margin-top:0;">
+                Guida setup (1 min)
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ====================================================================
+       BOTTOM SHEET: IMPOSTAZIONI
+       ==================================================================== -->
+  <div id="settings-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="settings-title">Impostazioni</h2>
+        <button id="close-settings-btn" class="text-link-btn" type="button">Chiudi</button>
+      </div>
+
+      <div class="form-group">
+        <label for="cfg-employee">Nome dipendente in tabella</label>
+        <input id="cfg-employee" class="form-input" type="text" placeholder="Sara Pegurri" />
+        <p class="form-hint">Riconosce sia «Sara Pegurri» che «PEGURRI SARA».</p>
+      </div>
+
+      <div class="form-group">
+        <label for="cfg-provider">Motore OCR Vision AI</label>
+        <select id="cfg-provider" class="form-select">
+          <option value="gemini">Google Gemini Vision (consigliato — piano gratuito)</option>
+          <option value="openai">OpenAI GPT-4o Vision</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="cfg-model">Modello Vision</label>
+        <select id="cfg-model" class="form-select"></select>
+      </div>
+
+      <div class="form-group">
+        <label for="cfg-apikey">Chiave API (salvata solo sul tuo iPhone)</label>
+        <input id="cfg-apikey" class="form-input" type="password" autocomplete="off" placeholder="AIza... oppure sk-..." />
+        <p class="form-hint">Per Gemini puoi ottenerla gratis su <strong>aistudio.google.com</strong>. Non viene mai inviata a server terzi.</p>
+      </div>
+
+      <div class="form-group">
+        <label>Nomi dei tuoi calendari iPhone</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <input id="cfg-cal-mattina" class="form-input" type="text" placeholder="mattina" aria-label="Calendario mattina" />
+          <input id="cfg-cal-pomeriggio" class="form-input" type="text" placeholder="pomeriggio" aria-label="Calendario pomeriggio" />
+          <input id="cfg-cal-notte" class="form-input" type="text" placeholder="notte" aria-label="Calendario notte" />
+          <input id="cfg-cal-riposo" class="form-input" type="text" placeholder="riposo" aria-label="Calendario riposo" />
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <strong>Postazione nel titolo</strong>
+          <span>Es. «Mattina (VIAGGIO)» o «Pomeriggio (OBI)»</span>
+        </div>
+        <input id="cfg-include-role" type="checkbox" style="width:22px; height:22px; accent-color:var(--accent);" />
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <strong>Migliora nitidezza tabella</strong>
+          <span>Aumenta contrasto per trattini «-» e apici</span>
+        </div>
+        <input id="cfg-enhance-img" type="checkbox" style="width:22px; height:22px; accent-color:var(--accent);" />
+      </div>
+
+      <button id="save-settings-btn" class="btn-primary btn-accent" type="button" style="margin-top:16px;">
+        Salva impostazioni
+      </button>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       BOTTOM SHEET: MODIFICA SINGOLO GIORNO
+       ==================================================================== -->
+  <div id="day-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="day-sheet-title">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="day-sheet-title">Modifica giorno</h2>
+        <button id="close-day-sheet-btn" class="text-link-btn" type="button">Chiudi</button>
+      </div>
+
+      <div class="form-group">
+        <label>Turno</label>
+        <div id="day-category-grid" class="choice-grid">
+          <button class="choice-btn" type="button" data-cat="mattina">
+            <strong>Mattina (6)</strong>
+            <span>05:55 – 14:14</span>
+          </button>
+          <button class="choice-btn" type="button" data-cat="pomeriggio">
+            <strong>Pomeriggio (8)</strong>
+            <span>13:55 – 22:14</span>
+          </button>
+          <button class="choice-btn" type="button" data-cat="notte">
+            <strong>Notte (9)</strong>
+            <span>21:55 – 06:14 (+1g)</span>
+          </button>
+          <button class="choice-btn" type="button" data-cat="riposo">
+            <strong>Riposo (-)</strong>
+            <span>Tutto il giorno</span>
+          </button>
+          <button class="choice-btn full" type="button" data-cat="skip">
+            <strong>Salta questo giorno</strong>
+            <span>Non verrà caricato in nessun calendario</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="day-role-select">Postazione in apice (opzionale)</label>
+        <select id="day-role-select" class="form-select">
+          <option value="">Nessuna</option>
+          <option value="O">O — OBI</option>
+          <option value="T">T — TRIAGE</option>
+          <option value="U">U — USCITA</option>
+          <option value="V">V — VIAGGIO</option>
+        </select>
+      </div>
+
+      <button id="save-day-btn" class="btn-primary btn-accent" type="button">Applica modifica</button>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       BOTTOM SHEET: GUIDA COMANDI RAPIDI iOS
+       ==================================================================== -->
+  <div id="shortcut-sheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="shortcut-sheet-title">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="shortcut-sheet-title">Setup Comandi Rapidi (1 min)</h2>
+        <button id="close-shortcut-sheet-btn" class="text-link-btn" type="button">Chiudi</button>
+      </div>
+      <p class="card-caption" style="margin-bottom:12px;">
+        Crea una sola volta su iPhone un Comando Rapido chiamato esattamente <strong>ImportaTurni</strong> con queste 6 azioni:
+      </p>
+      <ol style="padding-left:20px; margin:0 0 16px; font-size:14px; line-height:1.55; color:var(--ink-primary);">
+        <li><strong>Ottieni dizionario da</strong> → <em>Input del comando rapido</em></li>
+        <li><strong>Ottieni valore dizionario</strong> → chiave <code>events</code> da <em>Dizionario</em></li>
+        <li><strong>Ripeti con ciascuno</strong> in <em>Valore dizionario</em>:
+          <ul style="padding-left:18px; margin:6px 0;">
+            <li><strong>Aggiungi nuovo evento</strong>:
+              Titolo = <code>Oggetto ripetizione.title</code><br />
+              Inizio = <code>Oggetto ripetizione.start</code><br />
+              Fine = <code>Oggetto ripetizione.end</code><br />
+              Calendario = <code>Oggetto ripetizione.calendar</code><br />
+              Tutto il giorno = <code>Oggetto ripetizione.allDay</code><br />
+              Note = <code>Oggetto ripetizione.notes</code>
+            </li>
+          </ul>
+        </li>
+        <li><strong>Fine ripetizione</strong></li>
+        <li><strong>Mostra notifica</strong> → «Turni caricati nel Calendario!»</li>
+      </ol>
+      <div class="info-callout">
+        Da quel momento in poi ti basterà premere <strong>«Invia al Comando Rapido»</strong> e tutti i turni finiranno automaticamente nei calendari <strong>mattina</strong>, <strong>pomeriggio</strong>, <strong>notte</strong> e <strong>riposo</strong>!
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
