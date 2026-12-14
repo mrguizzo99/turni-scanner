@@ -199,7 +199,7 @@ export async function runVisionOCR({
   mimeType = 'image/jpeg',
   employeeName = 'Sara Pegurri',
   provider = 'gemini',
-  model = 'gemini-2.5-flash',
+  model = 'gemini-3.5-flash-lite',
   apiKey,
 }) {
   if (!apiKey || !apiKey.trim()) {

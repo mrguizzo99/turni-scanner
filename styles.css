@@ -242,7 +242,7 @@ body {
    ========================================================================== */
 .main-content {
   flex: 1;
-  padding: 16px 16px calc(28px + var(--safe-bottom));
+  padding: 16px 16px calc(68px + var(--safe-bottom));
   display: flex;
   flex-direction: column;
   gap: 14px;

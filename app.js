@@ -20,8 +20,9 @@ const STORAGE_KEY = 'turni_scanner_settings_v1';
 
 const PROVIDER_MODELS = {
   gemini: [
-    { value: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (veloce e precisissimo)' },
-    { value: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (massima precisione)' },
+    { value: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (consigliato — gratuito)' },
+    { value: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (alta precisione tabelle)' },
+    { value: 'gemini-4-neon', label: 'Gemini 4 Neon (massima precisione)' },
   ],
   openai: [
     { value: 'gpt-4o', label: 'GPT-4o Vision (alta precisione)' },
@@ -29,10 +30,12 @@ const PROVIDER_MODELS = {
   ],
 };
 
+const DEPRECATED_GEMINI_MODELS = new Set(['gemini-2.5-flash', 'gemini-2.5-pro']);
+
 const DEFAULT_SETTINGS = {
   employeeName: 'Sara Pegurri',
   provider: 'gemini',
-  model: 'gemini-2.5-flash',
+  model: 'gemini-3.5-flash-lite',
   apiKey: '',
   includeRoleInTitle: true,
   enhanceImage: true,
@@ -147,11 +150,16 @@ function loadSettings() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(DEFAULT_SETTINGS);
     const parsed = JSON.parse(raw);
-    return {
+    const merged = {
       ...DEFAULT_SETTINGS,
       ...parsed,
       calendars: { ...DEFAULT_SETTINGS.calendars, ...(parsed.calendars || {}) },
     };
+    if (merged.provider === 'gemini' && DEPRECATED_GEMINI_MODELS.has(merged.model)) {
+      merged.model = 'gemini-3.5-flash-lite';
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+    }
+    return merged;
   } catch {
     return structuredClone(DEFAULT_SETTINGS);
   }
