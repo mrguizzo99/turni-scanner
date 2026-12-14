@@ -1,4 +1,4 @@
-const CACHE_NAME = 'turni-scanner-v4';
+const CACHE_NAME = 'turni-scanner-v5';
 const ASSETS = [
   './',
   './index.html',

@@ -381,6 +381,15 @@ function renderReview() {
   el.countNotte.textContent = counts.notte;
   el.countRiposo.textContent = counts.riposo;
 
+  const distBar = document.getElementById('dist-bar');
+  if (distBar) {
+    const denom = Math.max(1, validTotal);
+    distBar.innerHTML = ['mattina', 'pomeriggio', 'notte', 'riposo']
+      .filter((k) => counts[k] > 0)
+      .map((k) => `<div class="dist-seg ${k}" style="width:${((counts[k] / denom) * 100).toFixed(1)}%"></div>`)
+      .join('');
+  }
+
   if (state.previewDataUrl) {
     el.reviewRefImg.src = state.previewDataUrl;
     el.photoRefDetails.classList.remove('hidden');
@@ -487,6 +496,13 @@ function renderExport() {
     { key: 'riposo', hours: 'Tutto il giorno' },
   ];
 
+  const calIcons = {
+    mattina: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+    pomeriggio: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>',
+    notte: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+    riposo: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
+  };
+
   el.exportCalList.innerHTML = categories
     .map(({ key, hours }) => {
       const count = counts[key];
@@ -497,7 +513,7 @@ function renderExport() {
       return `
         <div class="cal-export-card ${isDone ? 'done' : ''}">
           <div class="cal-export-left">
-            <div class="cal-color-bar ${key}"></div>
+            <div class="cal-icon-badge ${key}" aria-hidden="true">${calIcons[key]}</div>
             <div>
               <div class="cal-export-name">«${escapeHtml(calName)}»</div>
               <div class="cal-export-sub">${count} ${count === 1 ? 'evento' : 'eventi'} • ${hours}</div>
